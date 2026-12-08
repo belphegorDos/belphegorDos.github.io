@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Find the Flag – world geography game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="stage">
+  <svg id="map" xmlns="http://www.w3.org/2000/svg" role="application"
+       aria-label="World map. Click the country named in the prompt. Use plus and minus to zoom, arrow keys to pan."></svg>
+
+  <div id="hud-top">
+    <section id="prompt" class="hud" hidden>
+      <img id="flag" src="" alt="" width="112">
+      <div class="prompt-body">
+        <p class="prompt-label" id="prompt-label">Where is this country?</p>
+        <h2 id="country-name" aria-live="polite"></h2>
+        <p id="country-alt" class="prompt-alt"></p>
+        <div class="prompt-foot">
+          <div id="tries" role="img" aria-label="Tries left">
+            <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+          </div>
+          <button type="button" id="btn-skip" class="btn quiet">Skip</button>
+        </div>
+      </div>
+    </section>
+
+    <dl id="stats" class="hud" hidden>
+      <div><dt>Done</dt><dd id="st-progress">0 / 0</dd></div>
+      <div><dt>Points</dt><dd id="st-score">0</dd></div>
+      <div><dt>Streak</dt><dd id="st-streak">0</dd></div>
+      <div><dt>Time</dt><dd id="st-time">0:00</dd></div>
+    </dl>
+  </div>
+
+  <div id="zoom-controls" role="group" aria-label="Map zoom">
+    <button type="button" id="btn-zoom-in" class="zbtn" aria-label="Zoom in">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button type="button" id="btn-zoom-out" class="zbtn" aria-label="Zoom out">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+    </button>
+    <button type="button" id="btn-zoom-reset" class="zbtn" aria-label="Reset view">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+  </div>
+
+  <ul id="legend" class="hud" hidden>
+    <li><i class="sw sw-ok"></i>First try</li>
+    <li><i class="sw sw-ok2"></i>Second or third try</li>
+    <li><i class="sw sw-miss"></i>Missed</li>
+  </ul>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</main>
+
+<!-- Start screen -->
+<div class="overlay" id="overlay-start" hidden>
+  <div class="card">
+    <h1>Find the Flag</h1>
+    <p class="lede">A flag and a country name appear. Click that country on the map.
+      Scroll or pinch to zoom, drag to pan. Tiny nations are marked with dots that stay visible at every zoom level.</p>
+
+    <fieldset class="regions">
+      <legend>Choose a region</legend>
+      <div id="region-list"></div>
+    </fieldset>
+
+    <label class="toggle">
+      <input type="checkbox" id="opt-flagonly">
+      <span>Flag only <small>The country name is hidden until you answer</small></span>
+    </label>
+
+    <p id="best-line" class="muted"></p>
+    <p id="data-note" class="note" hidden></p>
+
+    <div class="actions">
+      <button type="button" id="btn-start" class="btn primary">Start</button>
+    </div>
+    <p class="muted small">You get three tries per country: 3, 2 or 1 point depending on which try finds it.</p>
+  </div>
+</div>
+
+<!-- Shown only when the map data file is missing -->
+<div class="overlay" id="overlay-data" hidden>
+  <div class="card">
+    <h1>Map data needed</h1>
+    <p class="lede">The game couldn’t find <code>assets/data/countries.js</code>, the file that holds the country borders.
+      Add it once and the game runs fully offline from then on. Steps are in <code>assets/data/README.txt</code>.</p>
+    <p>To try the game right now, load a world countries GeoJSON file from your computer:</p>
+    <label class="file-drop" id="file-drop">
+      <input type="file" id="file-input" accept=".json,.geojson,.js,application/json">
+      <span>Choose a GeoJSON file, or drop it here</span>
+    </label>
+    <p id="data-error" class="note" hidden></p>
+  </div>
+</div>
+
+<!-- End screen -->
+<div class="overlay" id="overlay-end" hidden>
+  <div class="card wide">
+    <h1 id="end-title">Round complete</h1>
+    <p class="big-score"><span id="end-score">0</span> <span class="muted">of <span id="end-max">0</span> points</span></p>
+    <dl class="end-stats">
+      <div><dt>Found on first try</dt><dd id="end-first">0</dd></div>
+      <div><dt>Missed</dt><dd id="end-missed">0</dd></div>
+      <div><dt>Best streak</dt><dd id="end-streak">0</dd></div>
+      <div><dt>Time</dt><dd id="end-time">0:00</dd></div>
+    </dl>
+    <p id="end-best" class="muted"></p>
+    <div id="missed-block" hidden>
+      <h2>Countries to review</h2>
+      <ul id="missed-list" class="missed-list"></ul>
+    </div>
+    <div class="actions">
+      <button type="button" id="btn-again" class="btn primary">Play again</button>
+      <button type="button" id="btn-retry-missed" class="btn" hidden>Practise missed countries</button>
+      <button type="button" id="btn-menu" class="btn quiet">Change region</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/data/countries.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
